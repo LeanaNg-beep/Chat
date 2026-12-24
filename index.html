@@ -215,25 +215,25 @@ nameInput.value = localStorage.getItem("chatName") || "";
 
 // 4. ANONYME ANMELDUNG
 
+
 async function starten() {
+
+    status.textContent = "Anmeldung läuft ...";
 
     const { data, error } =
         await supabase.auth.signInAnonymously();
 
     if (error) {
-        console.error(error);
-        status.textContent =
-            "Anmeldung fehlgeschlagen. Prüfe Anonymous Sign-Ins.";
-        joinButton.disabled = true;
+        console.error("SUPABASE FEHLER:", error);
+        status.textContent = "Fehler: " + error.message;
         return;
     }
 
     meineID = data.user.id;
 
-    status.textContent = "🟢 Verbunden";
+    status.textContent = "🟢 Erfolgreich verbunden!";
 
 }
-
 starten();
 
 
