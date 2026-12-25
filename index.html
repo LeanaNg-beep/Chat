@@ -4,19 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Unser Chat 💬</title>
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-<script>
-if (window.supabase) {
-    document.getElementById("status").textContent =
-    "Supabase-Bibliothek geladen!";
-} else {
-    document.getElementById("status").textContent =
-    "Supabase-Bibliothek NICHT geladen!";
-}
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     box-sizing: border-box;
@@ -24,63 +15,53 @@ if (window.supabase) {
 
 body {
     margin: 0;
-    padding: 15px;
-    min-height: 100vh;
-    background: linear-gradient(135deg, #f9d5ff, #cbb5ff);
     font-family: Arial, sans-serif;
-}
-
-.chat {
-    max-width: 500px;
-    height: 90vh;
-    min-height: 500px;
-    margin: auto;
-    background: white;
-    border-radius: 25px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 8px 30px #8e65a755;
-}
-
-header {
+    background: linear-gradient(135deg, #ffd6ed, #d9c5ff);
+    min-height: 100vh;
     padding: 20px;
+}
+
+h1 {
+    color: #a34d91;
     text-align: center;
-    color: white;
-    background: linear-gradient(90deg, #bd82ed, #ed9bd7);
 }
 
-header h1 {
-    margin: 0;
+.untertitel {
+    text-align: center;
+    color: #815b91;
 }
 
-header p {
-    margin-bottom: 0;
+#status {
+    text-align: center;
+    color: #815b91;
+    margin: 15px;
 }
 
-#nameArea {
-    padding: 15px;
-    display: flex;
-    gap: 8px;
-    background: #fff7ff;
-}
-
-input, button {
-    border: none;
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 16px;
+#beitritt, #chat {
+    max-width: 550px;
+    margin: 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 22px;
+    box-shadow: 0 5px 20px #9d70a533;
 }
 
 input {
-    min-width: 0;
-    flex: 1;
-    background: #f5edfa;
+    width: 100%;
+    padding: 13px;
+    border: 2px solid #e8b9df;
+    border-radius: 12px;
+    font-size: 16px;
+    margin: 8px 0;
 }
 
 button {
-    background: #b879e8;
+    border: none;
+    background: #d77bc5;
     color: white;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-size: 16px;
     cursor: pointer;
 }
 
@@ -88,276 +69,150 @@ button:disabled {
     opacity: 0.5;
 }
 
-#chatArea {
-    flex: 1;
-    overflow-y: auto;
-    padding: 15px;
-    background: #fffaff;
+#beitreten {
+    width: 100%;
+    margin-top: 10px;
 }
 
-.message {
-    background: #eee0ff;
+#nachrichten {
+    height: 350px;
+    overflow-y: auto;
+    background: #fff5fc;
     padding: 12px;
-    border-radius: 15px 15px 15px 3px;
-    margin-bottom: 12px;
-    max-width: 85%;
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+
+.nachricht {
+    background: #f5d8ef;
+    padding: 12px;
+    border-radius: 14px;
+    margin: 9px 0;
     overflow-wrap: anywhere;
 }
 
-.message.own {
-    background: #fbdcf1;
-    margin-left: auto;
-    border-radius: 15px 15px 3px 15px;
+.meine-nachricht {
+    background: #e3d8ff;
 }
 
-.sender {
+.name {
+    color: #9d4b91;
     font-weight: bold;
-    color: #8d52b5;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
-.messageText {
-    white-space: pre-wrap;
-}
-
-.time {
+.zeit {
+    color: #987f99;
     font-size: 11px;
-    color: #777;
+    margin-top: 5px;
+}
+
+.loeschen {
+    background: #bd6c91;
+    font-size: 12px;
+    padding: 6px 10px;
     margin-top: 7px;
 }
 
-.delete {
-    display: block;
-    margin-top: 8px;
-    padding: 7px 10px;
-    font-size: 12px;
-    background: #d879a8;
-}
-
-#sendArea {
+#sendenBereich {
     display: flex;
     gap: 8px;
-    padding: 12px;
-    border-top: 1px solid #eee;
 }
 
-#status {
-    text-align: center;
-    font-size: 12px;
-    color: #777;
-    padding: 7px;
+#text {
+    flex: 1;
+    min-width: 0;
 }
 
-.hidden {
-    display: none !important;
+#chat {
+    display: none;
 }
 </style>
 </head>
 
 <body>
 
-<div class="chat">
-
-<header>
-    <h1>💬 Unser Chat</h1>
-    <p>Ein Ort für alle Nachrichten ✨</p>
-</header>
-
-<div id="nameArea">
-    <input id="nameInput"
-           maxlength="25"
-           placeholder="Dein Name ...">
-    <button id="joinButton">Beitreten</button>
-</div>
+<h1>💬 Unser Chat</h1>
+<p class="untertitel">Ein Ort für alle Nachrichten ✨</p>
 
 <div id="status">Verbinde ...</div>
-<script>
-document.getElementById("status").textContent =
-"JavaScript funktioniert!";
-</script>
-<div id="chatArea"></div>
 
-<div id="sendArea">
-    <input id="messageInput"
-           maxlength="1000"
-           placeholder="Nachricht schreiben ..."
-           disabled>
-    <button id="sendButton" disabled>➤</button>
+<div id="beitritt">
+    <h3>🌸 Willkommen!</h3>
+    <p>Wie möchtest du heißen?</p>
+    <input id="name" maxlength="25" placeholder="Dein Name">
+    <button id="beitreten" onclick="beitreten()">Beitreten</button>
 </div>
 
+<div id="chat">
+    <h3 id="begruesung">💗 Chat</h3>
+
+    <div id="nachrichten"></div>
+
+    <div id="sendenBereich">
+        <input id="text" maxlength="1000" placeholder="Schreibe etwas ...">
+        <button id="senden" onclick="senden()">➤</button>
+    </div>
 </div>
 
 <script>
-
-// 1. SUPABASE VERBINDUNG
-document.getElementById("status").textContent =
-"JavaScript funktioniert!";
 const SUPABASE_URL =
-"https://hhdnkdwkqstwgezhotho.supabase.co";
+"https://qsxeenysodlbcomajzwv.supabase.co";
 
 const SUPABASE_KEY =
-"sb_publishable_L_fPRP1_HuLztR_wPch6wA_IpOEsTOf";
+"sb_publishable_-vZzRMl6LvdJ1wVp-qfcvw_MYszNjmw";
 
+const statusAnzeige = document.getElementById("status");
 const supabase = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
-status.textContent = "Supabase-Bibliothek geladen!";
-
-
-// 2. VARIABLEN
-
-let meinName = "";
 let meineID = null;
-let chatAktiv = false;
+let meinName = "";
 let channel = null;
 
-
-// 3. ELEMENTE
-
-const nameInput = document.getElementById("nameInput");
-const nameArea = document.getElementById("nameArea");
-const joinButton = document.getElementById("joinButton");
-const chatArea = document.getElementById("chatArea");
-const messageInput = document.getElementById("messageInput");
-const sendButton = document.getElementById("sendButton");
-const status = document.getElementById("status");
-
-nameInput.value = localStorage.getItem("chatName") || "";
-
-
-// 4. ANONYME ANMELDUNG
-
-
 async function starten() {
+    try {
+        statusAnzeige.textContent = "Anmeldung läuft ...";
 
-    status.textContent = "Anmeldung läuft ...";
+        const { data, error } =
+            await supabase.auth.signInAnonymously();
 
-    const { data, error } =
-        await supabase.auth.signInAnonymously();
+        if (error) throw error;
 
-    if (error) {
-        console.error("SUPABASE FEHLER:", error);
-        status.textContent = "Fehler: " + error.message;
-        return;
+        meineID = data.user.id;
+        statusAnzeige.textContent = "🟢 Verbunden!";
+    } catch (error) {
+        statusAnzeige.textContent =
+            "Fehler bei der Anmeldung: " + error.message;
+        console.error(error);
     }
-
-    meineID = data.user.id;
-
-    status.textContent = "🟢 Erfolgreich verbunden!";
-
 }
-starten();
 
-
-// 5. BEITRETEN
-
-joinButton.addEventListener("click", async () => {
-
-    meinName = nameInput.value.trim();
+async function beitreten() {
+    meinName = document.getElementById("name").value.trim();
 
     if (!meinName) {
-        alert("Bitte gib deinen Namen ein!");
+        alert("Bitte gib einen Namen ein!");
         return;
     }
 
     if (!meineID) {
-        alert("Bitte warte auf die Anmeldung.");
+        alert("Die Anmeldung ist noch nicht fertig. Bitte kurz warten!");
         return;
     }
 
-    localStorage.setItem("chatName", meinName);
-
-    nameArea.classList.add("hidden");
-
-    messageInput.disabled = false;
-    sendButton.disabled = false;
-
-    chatAktiv = true;
+    document.getElementById("beitritt").style.display = "none";
+    document.getElementById("chat").style.display = "block";
+    document.getElementById("begruesung").textContent =
+        "💗 Hallo " + meinName + "!";
 
     await nachrichtenLaden();
-
-});
-
-
-// 6. NACHRICHTEN ANZEIGEN
-
-function nachrichtAnzeigen(data) {
-
-    const message = document.createElement("div");
-
-    message.className = "message";
-
-    if (data.user_id === meineID) {
-        message.classList.add("own");
-    }
-
-    const sender = document.createElement("div");
-    sender.className = "sender";
-    sender.textContent = data.name;
-
-    const text = document.createElement("div");
-    text.className = "messageText";
-    text.textContent = data.message;
-
-    const time = document.createElement("div");
-    time.className = "time";
-
-    time.textContent = data.created_at
-        ? new Date(data.created_at).toLocaleTimeString(
-            "de-CH",
-            {hour: "2-digit", minute: "2-digit"}
-          )
-        : "Gerade eben";
-
-    message.dataset.id = data.id;
-
-    message.appendChild(sender);
-    message.appendChild(text);
-    message.appendChild(time);
-
-    // Eigene Nachrichten löschen
-
-    if (data.user_id === meineID) {
-
-        const deleteButton = document.createElement("button");
-
-        deleteButton.className = "delete";
-        deleteButton.textContent = "🗑️ Löschen";
-
-        deleteButton.addEventListener("click", async () => {
-
-            if (!confirm("Nachricht wirklich löschen?")) {
-                return;
-            }
-
-            const { error } = await supabase
-                .from("messages")
-                .delete()
-                .eq("id", data.id);
-
-            if (error) {
-                alert("Löschen fehlgeschlagen!");
-                console.error(error);
-            }
-
-        });
-
-        message.appendChild(deleteButton);
-    }
-
-    chatArea.appendChild(message);
-
+    realtimeStarten();
 }
 
-
-// 7. NACHRICHTEN LADEN
-
 async function nachrichtenLaden() {
-
-    status.textContent = "Lade Nachrichten ...";
-
     const { data, error } = await supabase
         .from("messages")
         .select("*")
@@ -365,77 +220,65 @@ async function nachrichtenLaden() {
         .limit(100);
 
     if (error) {
-        console.error(error);
-        status.textContent = "Fehler beim Laden!";
+        statusAnzeige.textContent =
+            "Fehler beim Laden: " + error.message;
         return;
     }
 
-    chatArea.innerHTML = "";
+    document.getElementById("nachrichten").innerHTML = "";
 
     data.forEach(nachrichtAnzeigen);
-
-    chatArea.scrollTop = chatArea.scrollHeight;
-
-    status.textContent = "🟢 Live verbunden";
-
-    // 8. LIVE AKTUALISIERUNG
-
-    channel = supabase
-        .channel("chat-live")
-        .on(
-            "postgres_changes",
-            {
-                event: "INSERT",
-                schema: "public",
-                table: "messages"
-            },
-            payload => {
-
-                if (!document.querySelector(
-                    '[data-id="' + payload.new.id + '"]'
-                )) {
-                    nachrichtAnzeigen(payload.new);
-                    chatArea.scrollTop =
-                        chatArea.scrollHeight;
-                }
-
-            }
-        )
-        .on(
-            "postgres_changes",
-            {
-                event: "DELETE",
-                schema: "public",
-                table: "messages"
-            },
-            payload => {
-
-                const element = document.querySelector(
-                    '[data-id="' + payload.old.id + '"]'
-                );
-
-                if (element) {
-                    element.remove();
-                }
-
-            }
-        )
-        .subscribe();
-
 }
 
+function nachrichtAnzeigen(n) {
+    const bereich = document.getElementById("nachrichten");
 
-// 9. NACHRICHT SENDEN
+    if (bereich.querySelector('[data-id="' + n.id + '"]')) return;
 
-async function nachrichtSenden() {
+    const div = document.createElement("div");
+    div.className = "nachricht";
 
-    const text = messageInput.value.trim();
-
-    if (!text || !meinName || !meineID) {
-        return;
+    if (n.user_id === meineID) {
+        div.classList.add("meine-nachricht");
     }
 
-    sendButton.disabled = true;
+    div.dataset.id = n.id;
+
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = n.name;
+
+    const text = document.createElement("div");
+    text.textContent = n.message;
+
+    div.appendChild(name);
+    div.appendChild(text);
+
+    const zeit = document.createElement("div");
+    zeit.className = "zeit";
+    zeit.textContent = new Date(n.created_at).toLocaleString("de-CH");
+
+    div.appendChild(zeit);
+
+    if (n.user_id === meineID) {
+        const loeschen = document.createElement("button");
+        loeschen.className = "loeschen";
+        loeschen.textContent = "🗑️ Löschen";
+        loeschen.onclick = () => nachrichtLoeschen(n.id);
+        div.appendChild(loeschen);
+    }
+
+    bereich.appendChild(div);
+    bereich.scrollTop = bereich.scrollHeight;
+}
+
+async function senden() {
+    const feld = document.getElementById("text");
+    const text = feld.value.trim();
+
+    if (!text) return;
+
+    document.getElementById("senden").disabled = true;
 
     const { error } = await supabase
         .from("messages")
@@ -445,31 +288,55 @@ async function nachrichtSenden() {
             user_id: meineID
         });
 
+    document.getElementById("senden").disabled = false;
+
     if (error) {
-
-        alert("Nachricht konnte nicht gesendet werden!");
-        console.error(error);
-
-    } else {
-
-        messageInput.value = "";
-
+        alert("Nachricht konnte nicht gesendet werden: " + error.message);
+        return;
     }
 
-    sendButton.disabled = false;
-
+    feld.value = "";
 }
 
-sendButton.addEventListener("click", nachrichtSenden);
+async function nachrichtLoeschen(id) {
+    if (!confirm("Möchtest du diese Nachricht löschen?")) return;
 
-messageInput.addEventListener("keydown", event => {
+    const { error } = await supabase
+        .from("messages")
+        .delete()
+        .eq("id", id);
 
-    if (event.key === "Enter") {
-        nachrichtSenden();
+    if (error) {
+        alert("Löschen fehlgeschlagen: " + error.message);
     }
+}
 
+function realtimeStarten() {
+    channel = supabase
+        .channel("chat-live")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "messages"
+            },
+            async () => {
+                await nachrichtenLaden();
+            }
+        )
+        .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+                statusAnzeige.textContent = "🟢 Live verbunden!";
+            }
+        });
+}
+
+document.getElementById("text").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") senden();
 });
 
+starten();
 </script>
 
 </body>
