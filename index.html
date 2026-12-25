@@ -8,7 +8,15 @@
 <title>Unser Chat 💬</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script>
+if (window.supabase) {
+    document.getElementById("status").textContent =
+    "Supabase-Bibliothek geladen!";
+} else {
+    document.getElementById("status").textContent =
+    "Supabase-Bibliothek NICHT geladen!";
+}
+</script>
 <style>
 * {
     box-sizing: border-box;
