@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -6,7 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unser Chat 💬</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script
+src="https://unpkg.com/@supabase/supabase-js@2"
+onerror="document.getElementById('status').textContent='Fehler: Supabase-Bibliothek konnte nicht geladen werden!'">
+</script>
 
 <style>
 * {
