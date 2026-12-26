@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -134,7 +135,7 @@ button:disabled {
 <h1>💬 Unser Chat</h1>
 <p class="untertitel">Ein Ort für alle Nachrichten ✨</p>
 
-<div id="status">Wilkommen </div>
+<div id="status">🌸 Herzlich willkommen im Chat!</div>
 
 <div id="beitritt">
     <h3>🌸 Willkommen!</h3>
@@ -165,20 +166,24 @@ button:disabled {
     </div>
 </div>
 
-<!-- 1. Supabase-Bibliothek laden -->
+<!-- Supabase-Bibliothek -->
 <script
 src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
 onerror="document.getElementById('status').textContent='Fehler: Supabase-Bibliothek konnte nicht geladen werden!'">
 </script>
 
-<!-- 2. Unser Chat-JavaScript -->
 <script>
+
+// 1. Supabase-Daten
 
 const SUPABASE_URL =
 "https://qsxeenysodlbcomajzwv.supabase.co";
 
 const SUPABASE_KEY =
 "sb_publishable_-vZzRMl6LvdJ1wVp-qfcvw_MYszNjmw";
+
+
+// 2. HTML-Elemente
 
 const statusAnzeige =
 document.getElementById("status");
@@ -192,13 +197,22 @@ document.getElementById("text");
 const nachrichtenBereich =
 document.getElementById("nachrichten");
 
+const beitretenButton =
+document.getElementById("beitreten");
+
+const sendenButton =
+document.getElementById("senden");
+
+
+// 3. Variablen
+
 let supabase;
 let meineID = null;
 let meinName = "";
 let channel = null;
 
 
-// 3. Supabase initialisieren
+// 4. Supabase initialisieren
 
 function initialisieren() {
 
@@ -216,9 +230,7 @@ function initialisieren() {
         );
 
         statusAnzeige.textContent =
-        "Herzlich willkommen im Chat";
-
-        starten();
+        "🌸 Herzlich willkommen im Chat!";
 
     } catch (error) {
 
@@ -228,10 +240,11 @@ function initialisieren() {
         console.error(error);
 
     }
+
 }
 
 
-// 4. Anonym anmelden
+// 5. Anonym anmelden
 
 async function starten() {
 
@@ -252,8 +265,7 @@ async function starten() {
 
         meineID = data.user.id;
 
-        statusAnzeige.textContent =
-        "🟢 Verbunden! Du kannst beitreten.";
+        return true;
 
     } catch (error) {
 
@@ -262,45 +274,71 @@ async function starten() {
 
         console.error(error);
 
+        return false;
+
     }
 
 }
 
 
-// 5. Dem Chat beitreten
+// 6. Dem Chat beitreten
 
 async function beitreten() {
 
     meinName = namensFeld.value.trim();
-    statusAnzeige.textContent = "💬 Lade Chat ...";
 
     if (!meinName) {
         alert("Bitte gib einen Namen ein!");
         return;
     }
 
-    if (!meineID) {
-        alert("Die Anmeldung ist noch nicht fertig!");
-        return;
+    statusAnzeige.textContent =
+    "💬 Lade Chat ...";
+
+    beitretenButton.disabled = true;
+
+    try {
+
+        if (!meineID) {
+
+            const erfolgreich = await starten();
+
+            if (!erfolgreich) {
+                return;
+            }
+
+        }
+
+        document.getElementById("beitritt").style.display =
+        "none";
+
+        document.getElementById("chat").style.display =
+        "block";
+
+        document.getElementById("begruesung").textContent =
+        "💗 Hallo " + meinName + "!";
+
+        await nachrichtenLaden();
+
+        realtimeStarten();
+
+    } catch (error) {
+
+        statusAnzeige.textContent =
+        "Fehler beim Betreten: " + error.message;
+
+        console.error(error);
+
+    } finally {
+
+        beitretenButton.disabled = false;
+
     }
-
-    document.getElementById("beitritt").style.display =
-    "none";
-
-    document.getElementById("chat").style.display =
-    "block";
-
-    document.getElementById("begruesung").textContent =
-    "💗 Hallo " + meinName + "!";
-
-    await nachrichtenLaden();
-
-    realtimeStarten();
 
 }
 
 
-// 6. Nachrichten aus der Datenbank laden
+// 7. Nachrichten laden
 
 async function nachrichtenLaden() {
 
@@ -329,7 +367,7 @@ async function nachrichtenLaden() {
 }
 
 
-// 7. Einzelne Nachricht anzeigen
+// 8. Nachricht anzeigen
 
 function nachrichtAnzeigen(n) {
 
@@ -386,7 +424,7 @@ function nachrichtAnzeigen(n) {
 }
 
 
-// 8. Nachricht senden
+// 9. Nachricht senden
 
 async function senden() {
 
@@ -399,22 +437,25 @@ async function senden() {
         return;
     }
 
-    const sendenButton =
-    document.getElementById("senden");
-
     sendenButton.disabled = true;
 
-    const { error } = await supabase
-        .from("messages")
-        .insert({
-            name: meinName,
-            message: text,
-            user_id: meineID
-        });
+    try {
 
-    sendenButton.disabled = false;
+        const { error } = await supabase
+            .from("messages")
+            .insert({
+                name: meinName,
+                message: text,
+                user_id: meineID
+            });
 
-    if (error) {
+        if (error) {
+            throw error;
+        }
+
+        textFeld.value = "";
+
+    } catch (error) {
 
         alert(
             "Nachricht konnte nicht gesendet werden: "
@@ -422,16 +463,17 @@ async function senden() {
         );
 
         console.error(error);
-        return;
+
+    } finally {
+
+        sendenButton.disabled = false;
 
     }
-
-    textFeld.value = "";
 
 }
 
 
-// 9. Eigene Nachricht löschen
+// 10. Eigene Nachricht löschen
 
 async function nachrichtLoeschen(id) {
 
@@ -457,7 +499,7 @@ async function nachrichtLoeschen(id) {
 }
 
 
-// 10. Live-Verbindung starten
+// 11. Live-Verbindung
 
 function realtimeStarten() {
 
@@ -502,15 +544,17 @@ function realtimeStarten() {
 }
 
 
-// 11. Buttons verbinden
+// 12. Buttons verbinden
 
-document
-.getElementById("beitreten")
-.addEventListener("click", beitreten);
+beitretenButton.addEventListener(
+    "click",
+    beitreten
+);
 
-document
-.getElementById("senden")
-.addEventListener("click", senden);
+sendenButton.addEventListener(
+    "click",
+    senden
+);
 
 textFeld.addEventListener(
     "keydown",
@@ -524,12 +568,8 @@ textFeld.addEventListener(
 );
 
 
-// 12. Alles starten
-console.log("Knopf gefunden:", document.getElementById("beitreten"));
+// 13. Webseite starten
 
-document.getElementById("beitreten").onclick = function() {
-    alert("Der Knopf funktioniert!");
-};
 initialisieren();
 
 </script>
