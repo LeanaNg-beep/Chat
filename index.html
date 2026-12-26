@@ -525,7 +525,11 @@ textFeld.addEventListener(
 
 
 // 12. Alles starten
+console.log("Knopf gefunden:", document.getElementById("beitreten"));
 
+document.getElementById("beitreten").onclick = function() {
+    alert("Der Knopf funktioniert!");
+};
 initialisieren();
 
 </script>
