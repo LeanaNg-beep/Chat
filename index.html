@@ -169,6 +169,15 @@ const SUPABASE_KEY =
 "sb_publishable_-vZzRMl6LvdJ1wVp-qfcvw_MYszNjmw";
 
 const statusAnzeige = document.getElementById("status");
+
+if (!window.supabase) {
+    statusAnzeige.textContent =
+        "FEHLER: Supabase-Bibliothek wurde nicht geladen!";
+    throw new Error("Supabase fehlt");
+}
+
+statusAnzeige.textContent = "Bibliothek erfolgreich geladen!";
+
 const supabase = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
