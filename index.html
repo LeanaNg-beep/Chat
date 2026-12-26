@@ -1,16 +1,10 @@
 
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unser Chat 💬</title>
-
-<script
-src="https://unpkg.com/@supabase/supabase-js@2"
-onerror="document.getElementById('status').textContent='Fehler: Supabase-Bibliothek konnte nicht geladen werden!'">
-</script>
 
 <style>
 * {
@@ -19,10 +13,10 @@ onerror="document.getElementById('status').textContent='Fehler: Supabase-Bibliot
 
 body {
     margin: 0;
+    padding: 20px;
+    min-height: 100vh;
     font-family: Arial, sans-serif;
     background: linear-gradient(135deg, #ffd6ed, #d9c5ff);
-    min-height: 100vh;
-    padding: 20px;
 }
 
 h1 {
@@ -39,6 +33,7 @@ h1 {
     text-align: center;
     color: #815b91;
     margin: 15px;
+    overflow-wrap: anywhere;
 }
 
 #beitritt, #chat {
@@ -139,13 +134,19 @@ button:disabled {
 <h1>💬 Unser Chat</h1>
 <p class="untertitel">Ein Ort für alle Nachrichten ✨</p>
 
-<div id="status">Test </div>
+<div id="status">Lade Chat ...</div>
 
 <div id="beitritt">
     <h3>🌸 Willkommen!</h3>
     <p>Wie möchtest du heißen?</p>
-    <input id="name" maxlength="25" placeholder="Dein Name">
-    <button id="beitreten" onclick="beitreten()">Beitreten</button>
+
+    <input
+        id="name"
+        maxlength="25"
+        placeholder="Dein Name"
+    >
+
+    <button id="beitreten">Beitreten</button>
 </div>
 
 <div id="chat">
@@ -154,59 +155,123 @@ button:disabled {
     <div id="nachrichten"></div>
 
     <div id="sendenBereich">
-        <input id="text" maxlength="1000" placeholder="Schreibe etwas ...">
-        <button id="senden" onclick="senden()">➤</button>
+        <input
+            id="text"
+            maxlength="1000"
+            placeholder="Schreibe etwas ..."
+        >
+
+        <button id="senden">➤</button>
     </div>
 </div>
 
+<!-- 1. Supabase-Bibliothek laden -->
+<script
+src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+onerror="document.getElementById('status').textContent='Fehler: Supabase-Bibliothek konnte nicht geladen werden!'">
+</script>
+
+<!-- 2. Unser Chat-JavaScript -->
 <script>
-    document.getElementById("status").textContent =
-"JAVASCRIPT STARTET!";
+
 const SUPABASE_URL =
 "https://qsxeenysodlbcomajzwv.supabase.co";
 
 const SUPABASE_KEY =
 "sb_publishable_-vZzRMl6LvdJ1wVp-qfcvw_MYszNjmw";
 
-const statusAnzeige = document.getElementById("status");
+const statusAnzeige =
+document.getElementById("status");
 
-if (!window.supabase) {
-    statusAnzeige.textContent =
-        "FEHLER: Supabase-Bibliothek wurde nicht geladen!";
-    throw new Error("Supabase fehlt");
-}
+const namensFeld =
+document.getElementById("name");
 
-statusAnzeige.textContent = "Bibliothek erfolgreich geladen!";
+const textFeld =
+document.getElementById("text");
 
-const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const nachrichtenBereich =
+document.getElementById("nachrichten");
 
+let supabase;
 let meineID = null;
 let meinName = "";
 let channel = null;
 
-async function starten() {
+
+// 3. Supabase initialisieren
+
+function initialisieren() {
+
     try {
-        statusAnzeige.textContent = "Anmeldung läuft ...";
 
-        const { data, error } =
-            await supabase.auth.signInAnonymously();
+        if (!window.supabase) {
+            throw new Error(
+                "Supabase-Bibliothek fehlt!"
+            );
+        }
 
-        if (error) throw error;
+        supabase = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
 
-        meineID = data.user.id;
-        statusAnzeige.textContent = "🟢 Verbunden!";
-    } catch (error) {
         statusAnzeige.textContent =
-            "Fehler bei der Anmeldung: " + error.message;
+        "Bibliothek geladen. Anmeldung läuft ...";
+
+        starten();
+
+    } catch (error) {
+
+        statusAnzeige.textContent =
+        "Startfehler: " + error.message;
+
         console.error(error);
+
     }
 }
 
+
+// 4. Anonym anmelden
+
+async function starten() {
+
+    try {
+
+        const { data, error } =
+        await supabase.auth.signInAnonymously();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data.user) {
+            throw new Error(
+                "Kein Benutzer erhalten."
+            );
+        }
+
+        meineID = data.user.id;
+
+        statusAnzeige.textContent =
+        "🟢 Verbunden! Du kannst beitreten.";
+
+    } catch (error) {
+
+        statusAnzeige.textContent =
+        "Anmeldefehler: " + error.message;
+
+        console.error(error);
+
+    }
+
+}
+
+
+// 5. Dem Chat beitreten
+
 async function beitreten() {
-    meinName = document.getElementById("name").value.trim();
+
+    meinName = namensFeld.value.trim();
 
     if (!meinName) {
         alert("Bitte gib einen Namen ein!");
@@ -214,43 +279,61 @@ async function beitreten() {
     }
 
     if (!meineID) {
-        alert("Die Anmeldung ist noch nicht fertig. Bitte kurz warten!");
+        alert("Die Anmeldung ist noch nicht fertig!");
         return;
     }
 
-    document.getElementById("beitritt").style.display = "none";
-    document.getElementById("chat").style.display = "block";
+    document.getElementById("beitritt").style.display =
+    "none";
+
+    document.getElementById("chat").style.display =
+    "block";
+
     document.getElementById("begruesung").textContent =
-        "💗 Hallo " + meinName + "!";
+    "💗 Hallo " + meinName + "!";
 
     await nachrichtenLaden();
+
     realtimeStarten();
+
 }
 
+
+// 6. Nachrichten aus der Datenbank laden
+
 async function nachrichtenLaden() {
+
     const { data, error } = await supabase
         .from("messages")
         .select("*")
-        .order("created_at", { ascending: true })
+        .order("created_at", {
+            ascending: true
+        })
         .limit(100);
 
     if (error) {
+
         statusAnzeige.textContent =
-            "Fehler beim Laden: " + error.message;
+        "Ladefehler: " + error.message;
+
+        console.error(error);
         return;
+
     }
 
-    document.getElementById("nachrichten").innerHTML = "";
+    nachrichtenBereich.innerHTML = "";
 
     data.forEach(nachrichtAnzeigen);
+
 }
 
-function nachrichtAnzeigen(n) {
-    const bereich = document.getElementById("nachrichten");
 
-    if (bereich.querySelector('[data-id="' + n.id + '"]')) return;
+// 7. Einzelne Nachricht anzeigen
+
+function nachrichtAnzeigen(n) {
 
     const div = document.createElement("div");
+
     div.className = "nachricht";
 
     if (n.user_id === meineID) {
@@ -260,40 +343,65 @@ function nachrichtAnzeigen(n) {
     div.dataset.id = n.id;
 
     const name = document.createElement("div");
+
     name.className = "name";
     name.textContent = n.name;
 
     const text = document.createElement("div");
+
     text.textContent = n.message;
+
+    const zeit = document.createElement("div");
+
+    zeit.className = "zeit";
+
+    zeit.textContent =
+    new Date(n.created_at).toLocaleString("de-CH");
 
     div.appendChild(name);
     div.appendChild(text);
-
-    const zeit = document.createElement("div");
-    zeit.className = "zeit";
-    zeit.textContent = new Date(n.created_at).toLocaleString("de-CH");
-
     div.appendChild(zeit);
 
     if (n.user_id === meineID) {
-        const loeschen = document.createElement("button");
-        loeschen.className = "loeschen";
-        loeschen.textContent = "🗑️ Löschen";
-        loeschen.onclick = () => nachrichtLoeschen(n.id);
-        div.appendChild(loeschen);
+
+        const button = document.createElement("button");
+
+        button.className = "loeschen";
+        button.textContent = "🗑️ Löschen";
+
+        button.onclick = function() {
+            nachrichtLoeschen(n.id);
+        };
+
+        div.appendChild(button);
+
     }
 
-    bereich.appendChild(div);
-    bereich.scrollTop = bereich.scrollHeight;
+    nachrichtenBereich.appendChild(div);
+
+    nachrichtenBereich.scrollTop =
+    nachrichtenBereich.scrollHeight;
+
 }
 
+
+// 8. Nachricht senden
+
 async function senden() {
-    const feld = document.getElementById("text");
-    const text = feld.value.trim();
+
+    const text = textFeld.value.trim();
 
     if (!text) return;
 
-    document.getElementById("senden").disabled = true;
+    if (!meineID || !meinName) {
+        alert("Bitte zuerst dem Chat beitreten!");
+        return;
+    }
+
+    const sendenButton =
+    document.getElementById("senden");
+
+    sendenButton.disabled = true;
 
     const { error } = await supabase
         .from("messages")
@@ -303,18 +411,32 @@ async function senden() {
             user_id: meineID
         });
 
-    document.getElementById("senden").disabled = false;
+    sendenButton.disabled = false;
 
     if (error) {
-        alert("Nachricht konnte nicht gesendet werden: " + error.message);
+
+        alert(
+            "Nachricht konnte nicht gesendet werden: "
+            + error.message
+        );
+
+        console.error(error);
         return;
+
     }
 
-    feld.value = "";
+    textFeld.value = "";
+
 }
 
+
+// 9. Eigene Nachricht löschen
+
 async function nachrichtLoeschen(id) {
-    if (!confirm("Möchtest du diese Nachricht löschen?")) return;
+
+    if (!confirm("Möchtest du diese Nachricht löschen?")) {
+        return;
+    }
 
     const { error } = await supabase
         .from("messages")
@@ -322,13 +444,25 @@ async function nachrichtLoeschen(id) {
         .eq("id", id);
 
     if (error) {
-        alert("Löschen fehlgeschlagen: " + error.message);
+
+        alert(
+            "Löschen fehlgeschlagen: " + error.message
+        );
+
+        console.error(error);
+
     }
+
 }
 
+
+// 10. Live-Verbindung starten
+
 function realtimeStarten() {
+
     channel = supabase
         .channel("chat-live")
+
         .on(
             "postgres_changes",
             {
@@ -336,23 +470,63 @@ function realtimeStarten() {
                 schema: "public",
                 table: "messages"
             },
-            async () => {
+            async function() {
+
                 await nachrichtenLaden();
+
             }
         )
-        .subscribe((status) => {
+
+        .subscribe(function(status) {
+
             if (status === "SUBSCRIBED") {
-                statusAnzeige.textContent = "🟢 Live verbunden!";
+
+                statusAnzeige.textContent =
+                "🟢 Live verbunden!";
+
             }
+
+            if (
+                status === "CHANNEL_ERROR" ||
+                status === "TIMED_OUT"
+            ) {
+
+                statusAnzeige.textContent =
+                "Realtime-Fehler: " + status;
+
+            }
+
         });
+
 }
 
-document.getElementById("text").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") senden();
-});
 
-starten();
-    alert("JavaScript wird ausgeführt!");
+// 11. Buttons verbinden
+
+document
+.getElementById("beitreten")
+.addEventListener("click", beitreten);
+
+document
+.getElementById("senden")
+.addEventListener("click", senden);
+
+textFeld.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+            senden();
+        }
+
+    }
+);
+
+
+// 12. Alles starten
+
+initialisieren();
+
 </script>
 
 </body>
